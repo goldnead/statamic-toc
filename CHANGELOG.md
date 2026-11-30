@@ -2,7 +2,24 @@
 
 All notable changes to `statamic-toc` will be documented in this file.
 
-## Unveröffentlicht
+## 2026-11-30 v2.3.1
+
+### Fixed
+
+- Headings carrying a `data-id`, `data-heading-id` or `hx-id` attribute get an anchor again. Only a real `id` attribute with a non-empty value counts as an existing id.
+- `exclude` matches umlaut titles case-insensitively, so `exclude="über"` hits "Über uns". Regex excludes get the `u` modifier unless they already have it.
+- Calling `build()` twice on the same parser instance no longer doubles the list.
+- A heading inside an HTML comment, `<script>` (JSON-LD) or `<style>` no longer shifts the anchors of every later heading: the injector skips them, as the extractor does. The scan walks tag by tag, so an unclosed `<script>`/`<style>`/comment swallows the rest as libxml does, and a `<!--` or `<script>` inside an attribute value starts nothing. A blank `id` (`id=""`, `id=" "`, bare `id`) is replaced instead of duplicated, ids are read as attributes (`title="my id=foo"` is no id), and a heading/anchor count mismatch is logged as a warning.
+- An explicit anchor id with quotes or `&` is escaped when written into the heading tag.
+- A regex `exclude` that cannot run (PCRE error) is logged as a warning instead of silently doing nothing.
+- A PCRE failure during id injection is logged as a warning, and the rendered HTML is returned unchanged instead of failing silently.
+- The anchor registry is request-scoped instead of a singleton, so under Octane or a queue worker its cache no longer outlives the request and grows without bound.
+
+### Upgrading
+
+- Keine Migration, kein neuer Config-Schlüssel. Nur Überschriften, die vorher falsch oder gar keinen Anker bekamen, verhalten sich anders.
+
+## 2026-09-15 v2.3.0
 
 ### Einstellungen im Control Panel
 
@@ -16,17 +33,6 @@ die Vorgabe für alle übrigen Stellen. Neues Recht: `manage toc settings`.
 läuft weiter auch auf Statamic 5. Ohne den Nachbarn meldet sich nichts an, und alles bleibt, wie
 es war. Wer den Bildschirm will, installiert ihn dazu:
 `composer require goldnead/statamic-brand-context`.
-
-### Fixed
-
-- Headings carrying a `data-id`, `data-heading-id` or `hx-id` attribute get an anchor again. Only a real `id` attribute with a non-empty value counts as an existing id.
-- `exclude` matches umlaut titles case-insensitively, so `exclude="über"` hits "Über uns". Regex excludes get the `u` modifier unless they already have it.
-- Calling `build()` twice on the same parser instance no longer doubles the list.
-- A heading inside an HTML comment, `<script>` (JSON-LD) or `<style>` no longer shifts the anchors of every later heading: the injector skips them, as the extractor does. The scan walks tag by tag, so an unclosed `<script>`/`<style>`/comment swallows the rest as libxml does, and a `<!--` or `<script>` inside an attribute value starts nothing. A blank `id` (`id=""`, `id=" "`, bare `id`) is replaced instead of duplicated, ids are read as attributes (`title="my id=foo"` is no id), and a heading/anchor count mismatch is logged as a warning.
-- An explicit anchor id with quotes or `&` is escaped when written into the heading tag.
-- A regex `exclude` that cannot run (PCRE error) is logged as a warning instead of silently doing nothing.
-- A PCRE failure during id injection is logged as a warning, and the rendered HTML is returned unchanged instead of failing silently.
-- The anchor registry is request-scoped instead of a singleton, so under Octane or a queue worker its cache no longer outlives the request and grows without bound.
 
 ## 2026-08-09 v2.2.0
 
